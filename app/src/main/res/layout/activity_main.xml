@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="الثيمات"
+            android:text="@string/tab_themes"
             android:textColor="#0D1B2A"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="فيكوري AI"
+            android:text="@string/tab_ai"
             android:textColor="#0D1B2A"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="السحابة"
+            android:text="@string/tab_cloud"
             android:textColor="#0D1B2A"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="الإعدادات"
+            android:text="@string/tab_settings"
             android:textColor="#0D1B2A"
             android:textSize="14sp"
             android:textStyle="bold" />
