@@ -44,6 +44,7 @@ class SectionFragment : Fragment() {
         binding.tvSectionTitle.text = title
         binding.tvSectionSubtitle.text = subtitle
         updateCounterText()
+        updateTotalText()
 
         if (routeKey == "SETTINGS") {
             val confirmEnabled = prefs.getBoolean(KEY_CONFIRM_RESET, true)
@@ -76,6 +77,7 @@ class SectionFragment : Fragment() {
                 actionCount++
                 saveCount(actionCount)
                 updateCounterText()
+                updateTotalText()
                 Snackbar.make(view, getActionMessage(routeKey), Snackbar.LENGTH_SHORT).show()
             }
         }
@@ -96,18 +98,20 @@ class SectionFragment : Fragment() {
             actionCount = 0
             saveCount(0)
             updateCounterText()
+            updateTotalText()
             Snackbar.make(view, "تم تصفير عداد: $title", Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnResetAllSections.setOnClickListener {
             val editor = prefs.edit()
-            listOf("THEMES", "AI_CHAT", "CLOUD", "SETTINGS").forEach { route ->
+            allRoutes.forEach { route ->
                 editor.putInt("count_$route", 0)
             }
             editor.apply()
             actionCount = 0
             pendingResetConfirmation = false
             updateCounterText()
+            updateTotalText()
             Snackbar.make(view, "تم تصفير عدادات جميع الأقسام", Snackbar.LENGTH_SHORT).show()
         }
 
@@ -117,7 +121,8 @@ class SectionFragment : Fragment() {
     }
 
     private fun shareSectionSummary(view: View, title: String) {
-        val summaryText = "القسم: $title\nعدد التفاعلات: $actionCount"
+        val totalAll = calculateTotalAllSections()
+        val summaryText = "القسم: $title\nعدد التفاعلات: $actionCount\nإجمالي كل الأقسام: $totalAll"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, title)
@@ -127,6 +132,13 @@ class SectionFragment : Fragment() {
             startActivity(Intent.createChooser(intent, "مشاركة عبر"))
         } catch (_: ActivityNotFoundException) {
             Snackbar.make(view, "لا يوجد تطبيق متاح للمشاركة", Snackbar.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun calculateTotalAllSections(): Int {
+        val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return allRoutes.sumOf { route ->
+            if (route == routeKey) actionCount else prefs.getInt("count_$route", 0)
         }
     }
 
@@ -154,6 +166,10 @@ class SectionFragment : Fragment() {
         binding.tvSectionCounter.text = "عدد التفاعلات: $actionCount"
     }
 
+    private fun updateTotalText() {
+        binding.tvTotalAllSections.text = "إجمالي كل الأقسام: ${calculateTotalAllSections()}"
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
@@ -166,6 +182,7 @@ class SectionFragment : Fragment() {
         private const val KEY_ACTION_COUNT = "key_action_count"
         private const val KEY_CONFIRM_RESET = "key_confirm_reset"
         private const val PREFS_NAME = "vekory_sections_prefs"
+        private val allRoutes = listOf("THEMES", "AI_CHAT", "CLOUD", "SETTINGS")
 
         fun newInstance(title: String, subtitle: String, route: String = "THEMES"): SectionFragment {
             return SectionFragment().apply {
