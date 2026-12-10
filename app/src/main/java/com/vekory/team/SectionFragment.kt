@@ -20,6 +20,8 @@ class SectionFragment : Fragment() {
     private var actionCount = 0
     private var routeKey = "THEMES"
     private var prefKey = "count_THEMES"
+    private var lastActionPrefKey = "last_action_THEMES"
+    private var lastActionText = "لا يوجد بعد"
     private var pendingResetConfirmation = false
 
     override fun onCreateView(
@@ -38,15 +40,19 @@ class SectionFragment : Fragment() {
         val subtitle = arguments?.getString(ARG_SUBTITLE).orEmpty()
         routeKey = arguments?.getString(ARG_ROUTE).orEmpty().ifBlank { "THEMES" }
         prefKey = "count_$routeKey"
+        lastActionPrefKey = "last_action_$routeKey"
 
         val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         actionCount = savedInstanceState?.getInt(KEY_ACTION_COUNT)
             ?: prefs.getInt(prefKey, 0)
+        lastActionText = savedInstanceState?.getString(KEY_LAST_ACTION)
+            ?: prefs.getString(lastActionPrefKey, "لا يوجد بعد").orEmpty()
 
         binding.tvSectionTitle.text = title
         binding.tvSectionSubtitle.text = subtitle
         updateCounterText()
         updateTotalText()
+        updateLastActionText()
 
         if (routeKey == "SETTINGS") {
             val confirmEnabled = prefs.getBoolean(KEY_CONFIRM_RESET, true)
@@ -70,17 +76,23 @@ class SectionFragment : Fragment() {
                 } else {
                     "تأكيد التصفير: معطّل (اضغط للتبديل)"
                 }
-                Snackbar.make(
-                    view,
-                    if (nextState) "تم تفعيل التأكيد قبل التصفير" else "تم تعطيل التأكيد قبل التصفير",
-                    Snackbar.LENGTH_SHORT
-                ).show()
+                val message = if (nextState) {
+                    "تم تفعيل التأكيد قبل التصفير"
+                } else {
+                    "تم تعطيل التأكيد قبل التصفير"
+                }
+                saveLastAction(message)
+                updateLastActionText()
+                Snackbar.make(view, message, Snackbar.LENGTH_SHORT).show()
             } else {
                 actionCount++
                 saveCount(actionCount)
+                val message = getActionMessage(routeKey)
+                saveLastAction(message)
                 updateCounterText()
                 updateTotalText()
-                Snackbar.make(view, getActionMessage(routeKey), Snackbar.LENGTH_SHORT).show()
+                updateLastActionText()
+                Snackbar.make(view, message, Snackbar.LENGTH_SHORT).show()
             }
         }
 
@@ -99,9 +111,12 @@ class SectionFragment : Fragment() {
             pendingResetConfirmation = false
             actionCount = 0
             saveCount(0)
+            val message = "تم تصفير عداد: $title"
+            saveLastAction(message)
             updateCounterText()
             updateTotalText()
-            Snackbar.make(view, "تم تصفير عداد: $title", Snackbar.LENGTH_SHORT).show()
+            updateLastActionText()
+            Snackbar.make(view, message, Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnResetAllSections.setOnClickListener {
@@ -109,12 +124,16 @@ class SectionFragment : Fragment() {
             allRoutes.forEach { route ->
                 editor.putInt("count_$route", 0)
             }
+            val message = "تم تصفير عدادات جميع الأقسام"
+            editor.putString(lastActionPrefKey, message)
             editor.apply()
             actionCount = 0
+            lastActionText = message
             pendingResetConfirmation = false
             updateCounterText()
             updateTotalText()
-            Snackbar.make(view, "تم تصفير عدادات جميع الأقسام", Snackbar.LENGTH_SHORT).show()
+            updateLastActionText()
+            Snackbar.make(view, message, Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnShareStatus.setOnClickListener {
@@ -128,7 +147,7 @@ class SectionFragment : Fragment() {
 
     private fun buildSummaryText(title: String): String {
         val totalAll = calculateTotalAllSections()
-        return "القسم: $title\nعدد التفاعلات: $actionCount\nإجمالي كل الأقسام: $totalAll"
+        return "القسم: $title\nعدد التفاعلات: $actionCount\nإجمالي كل الأقسام: $totalAll\nآخر إجراء: $lastActionText"
     }
 
     private fun copySectionSummary(view: View, title: String) {
@@ -171,11 +190,18 @@ class SectionFragment : Fragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_ACTION_COUNT, actionCount)
+        outState.putString(KEY_LAST_ACTION, lastActionText)
     }
 
     private fun saveCount(value: Int) {
         val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putInt(prefKey, value).apply()
+    }
+
+    private fun saveLastAction(value: String) {
+        lastActionText = value
+        val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(lastActionPrefKey, value).apply()
     }
 
     private fun updateCounterText() {
@@ -184,6 +210,10 @@ class SectionFragment : Fragment() {
 
     private fun updateTotalText() {
         binding.tvTotalAllSections.text = "إجمالي كل الأقسام: ${calculateTotalAllSections()}"
+    }
+
+    private fun updateLastActionText() {
+        binding.tvLastAction.text = "آخر إجراء: $lastActionText"
     }
 
     override fun onDestroyView() {
@@ -196,6 +226,7 @@ class SectionFragment : Fragment() {
         private const val ARG_SUBTITLE = "arg_subtitle"
         private const val ARG_ROUTE = "arg_route"
         private const val KEY_ACTION_COUNT = "key_action_count"
+        private const val KEY_LAST_ACTION = "key_last_action"
         private const val KEY_CONFIRM_RESET = "key_confirm_reset"
         private const val PREFS_NAME = "vekory_sections_prefs"
         private val allRoutes = listOf("THEMES", "AI_CHAT", "CLOUD", "SETTINGS")
