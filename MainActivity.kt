@@ -18,6 +18,14 @@ class MainActivity : AppCompatActivity() {
 
         setupFloatingNavigation()
         initServices()
+
+        if (savedInstanceState == null) {
+            activeTab = binding.navThemes
+            activeTab?.scaleX = 1.08f
+            activeTab?.scaleY = 1.08f
+            activeTab?.alpha = 1.0f
+            navigateTo("THEMES")
+        }
     }
 
     private fun setupFloatingNavigation() {
@@ -34,15 +42,11 @@ class MainActivity : AppCompatActivity() {
                 navigateTo(route)
             }
         }
-
-        // تحديد أول تبويب كحالة ابتدائية
-        activeTab = binding.navThemes
-        activeTab?.scaleX = 1.08f
-        activeTab?.scaleY = 1.08f
     }
 
     private fun animateTabSelection(targetView: View) {
-        // إرجاع التبويب السابق لحجمه الطبيعي
+        if (activeTab == targetView) return
+
         activeTab?.animate()
             ?.scaleX(1.0f)
             ?.scaleY(1.0f)
@@ -50,7 +54,6 @@ class MainActivity : AppCompatActivity() {
             ?.setDuration(180)
             ?.start()
 
-        // تكبير وتحريك التبويب المختار بنعومة
         targetView.animate()
             ?.scaleX(1.08f)
             ?.scaleY(1.08f)
@@ -59,8 +62,7 @@ class MainActivity : AppCompatActivity() {
             ?.setDuration(220)
             ?.start()
 
-        // أنيميشن دخول سريع لمحتوى الشاشة
-        binding.contentFrame.alpha = 0.3f
+        binding.contentFrame.alpha = 0.25f
         binding.contentFrame.translationY = 24f
         binding.contentFrame.animate()
             ?.alpha(1.0f)
@@ -72,16 +74,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateTo(tab: String) {
-        // هنا بنربط كل تبويب بالشاشة أو الـ Fragment الخاص بيه
-        when (tab) {
-            "THEMES" -> { /* فتح قسم الثيمات وتعديل السمات */ }
-            "AI_CHAT" -> { /* فتح قسم الذكاء الاصطناعي */ }
-            "CLOUD" -> { /* فتح قسم مساحة التخزين */ }
-            "SETTINGS" -> { /* فتح الإعدادات */ }
+        val fragment = when (tab) {
+            "THEMES" -> SectionFragment.newInstance(
+                "الثيمات والسمات",
+                "إدارة وتخصيص الثيمات والأيقونات والواجهات"
+            )
+            "AI_CHAT" -> SectionFragment.newInstance(
+                "فيكوري AI",
+                "مساعد ذكي للأكواد والأفكار والمهام"
+            )
+            "CLOUD" -> SectionFragment.newInstance(
+                "السحابة والمساحة",
+                "إدارة الملفات والنسخ الاحتياطي والروابط"
+            )
+            "SETTINGS" -> SectionFragment.newInstance(
+                "الإعدادات",
+                "ضبط سلوك التطبيق ومظهره"
+            )
+            else -> SectionFragment.newInstance("Vekory Team", "مرحبًا بك")
         }
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.contentFrame, fragment)
+            .commit()
     }
 
     private fun initServices() {
-        // تهيئة الخدمات الأساسية عند تشغيل التطبيق
+        // تهيئة الخدمات الأساسية عند بدء التشغيل
     }
 }
