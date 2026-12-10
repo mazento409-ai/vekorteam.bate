@@ -18,6 +18,7 @@ class SectionFragment : Fragment() {
     private var actionCount = 0
     private var routeKey = "THEMES"
     private var prefKey = "count_THEMES"
+    private var pendingResetConfirmation = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,14 +45,51 @@ class SectionFragment : Fragment() {
         binding.tvSectionSubtitle.text = subtitle
         updateCounterText()
 
+        if (routeKey == "SETTINGS") {
+            val confirmEnabled = prefs.getBoolean(KEY_CONFIRM_RESET, true)
+            binding.btnSectionAction.text = if (confirmEnabled) {
+                "تأكيد التصفير: مفعّل (اضغط للتبديل)"
+            } else {
+                "تأكيد التصفير: معطّل (اضغط للتبديل)"
+            }
+        }
+
         binding.btnSectionAction.setOnClickListener {
-            actionCount++
-            saveCount(actionCount)
-            updateCounterText()
-            Snackbar.make(view, getActionMessage(routeKey), Snackbar.LENGTH_SHORT).show()
+            if (routeKey == "SETTINGS") {
+                val currentState = prefs.getBoolean(KEY_CONFIRM_RESET, true)
+                val nextState = !currentState
+                prefs.edit().putBoolean(KEY_CONFIRM_RESET, nextState).apply()
+                binding.btnSectionAction.text = if (nextState) {
+                    "تأكيد التصفير: مفعّل (اضغط للتبديل)"
+                } else {
+                    "تأكيد التصفير: معطّل (اضغط للتبديل)"
+                }
+                Snackbar.make(
+                    view,
+                    if (nextState) "تم تفعيل التأكيد قبل التصفير" else "تم تعطيل التأكيد قبل التصفير",
+                    Snackbar.LENGTH_SHORT
+                ).show()
+            } else {
+                actionCount++
+                saveCount(actionCount)
+                updateCounterText()
+                Snackbar.make(view, getActionMessage(routeKey), Snackbar.LENGTH_SHORT).show()
+            }
         }
 
         binding.btnResetCounter.setOnClickListener {
+            val confirmEnabled = prefs.getBoolean(KEY_CONFIRM_RESET, true)
+            if (confirmEnabled && !pendingResetConfirmation && actionCount > 0) {
+                pendingResetConfirmation = true
+                Snackbar.make(
+                    view,
+                    "اضغط تصفير مرة أخرى لتأكيد تصفير عداد: $title",
+                    Snackbar.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
+
+            pendingResetConfirmation = false
             actionCount = 0
             saveCount(0)
             updateCounterText()
@@ -111,6 +149,7 @@ class SectionFragment : Fragment() {
         private const val ARG_SUBTITLE = "arg_subtitle"
         private const val ARG_ROUTE = "arg_route"
         private const val KEY_ACTION_COUNT = "key_action_count"
+        private const val KEY_CONFIRM_RESET = "key_confirm_reset"
         private const val PREFS_NAME = "vekory_sections_prefs"
 
         fun newInstance(title: String, subtitle: String, route: String = "THEMES"): SectionFragment {
