@@ -5,6 +5,22 @@
     android:layout_height="match_parent"
     android:background="#E0F7FA">
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnToggleTheme"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/toggle_dark_mode"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        app:backgroundTint="#0288D1"
+        app:cornerRadius="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <FrameLayout
         android:id="@+id/contentFrame"
         android:layout_width="0dp"
@@ -12,7 +28,7 @@
         app:layout_constraintBottom_toTopOf="@+id/floatingNavBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/btnToggleTheme" />
 
     <LinearLayout
         android:id="@+id/floatingNavBar"
