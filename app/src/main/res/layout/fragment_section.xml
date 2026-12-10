@@ -59,6 +59,15 @@
             android:textColor="#334E68"
             android:textSize="13sp" />
 
+        <TextView
+            android:id="@+id/tvLastAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="آخر إجراء: لا يوجد بعد"
+            android:textColor="#334E68"
+            android:textSize="12sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
