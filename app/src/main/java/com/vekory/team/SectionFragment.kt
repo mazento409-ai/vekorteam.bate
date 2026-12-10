@@ -1,6 +1,8 @@
 package com.vekory.team
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -54,6 +56,24 @@ class SectionFragment : Fragment() {
             saveCount(0)
             updateCounterText()
             Snackbar.make(view, "تم تصفير عداد: $title", Snackbar.LENGTH_SHORT).show()
+        }
+
+        binding.btnShareStatus.setOnClickListener {
+            shareSectionSummary(view, title)
+        }
+    }
+
+    private fun shareSectionSummary(view: View, title: String) {
+        val summaryText = "القسم: $title\nعدد التفاعلات: $actionCount"
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, summaryText)
+        }
+        try {
+            startActivity(Intent.createChooser(intent, "مشاركة عبر"))
+        } catch (_: ActivityNotFoundException) {
+            Snackbar.make(view, "لا يوجد تطبيق متاح للمشاركة", Snackbar.LENGTH_SHORT).show()
         }
     }
 
