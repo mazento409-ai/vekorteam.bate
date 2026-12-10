@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vekory Team</string>
+
+    <string name="tab_themes">الثيمات</string>
+    <string name="tab_ai">فيكوري AI</string>
+    <string name="tab_cloud">السحابة</string>
+    <string name="tab_settings">الإعدادات</string>
+
+    <string name="title_themes">الثيمات والسمات</string>
+    <string name="subtitle_themes">إدارة وتخصيص الثيمات والأيقونات والواجهات</string>
+
+    <string name="title_ai">فيكوري AI</string>
+    <string name="subtitle_ai">مساعد ذكي للأكواد والأفكار والمهام</string>
+
+    <string name="title_cloud">السحابة والمساحة</string>
+    <string name="subtitle_cloud">إدارة الملفات والنسخ الاحتياطي والروابط</string>
+
+    <string name="title_settings">الإعدادات</string>
+    <string name="subtitle_settings">ضبط سلوك التطبيق ومظهره</string>
+</resources>
