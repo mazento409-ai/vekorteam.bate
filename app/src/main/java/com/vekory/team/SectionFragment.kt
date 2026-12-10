@@ -14,7 +14,8 @@ class SectionFragment : Fragment() {
     private var _binding: FragmentSectionBinding? = null
     private val binding get() = _binding!!
     private var actionCount = 0
-    private var sectionKey = "default_section"
+    private var routeKey = "THEMES"
+    private var prefKey = "count_THEMES"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -30,11 +31,12 @@ class SectionFragment : Fragment() {
 
         val title = arguments?.getString(ARG_TITLE).orEmpty()
         val subtitle = arguments?.getString(ARG_SUBTITLE).orEmpty()
-        sectionKey = "count_${title.ifBlank { "default" }}"
+        routeKey = arguments?.getString(ARG_ROUTE).orEmpty().ifBlank { "THEMES" }
+        prefKey = "count_$routeKey"
 
         val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         actionCount = savedInstanceState?.getInt(KEY_ACTION_COUNT)
-            ?: prefs.getInt(sectionKey, 0)
+            ?: prefs.getInt(prefKey, 0)
 
         binding.tvSectionTitle.text = title
         binding.tvSectionSubtitle.text = subtitle
@@ -44,7 +46,7 @@ class SectionFragment : Fragment() {
             actionCount++
             saveCount(actionCount)
             updateCounterText()
-            Snackbar.make(view, "تم تنفيذ الإجراء في: $title", Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(view, getActionMessage(routeKey), Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnResetCounter.setOnClickListener {
@@ -55,6 +57,16 @@ class SectionFragment : Fragment() {
         }
     }
 
+    private fun getActionMessage(route: String): String {
+        return when (route) {
+            "THEMES" -> "تم تحديث معاينة الثيمات والأيقونات"
+            "AI_CHAT" -> "تم تجهيز جلسة فيكوري AI"
+            "CLOUD" -> "تم فحص حالة السحابة والمساحة"
+            "SETTINGS" -> "تم تطبيق تحديث الإعدادات"
+            else -> "تم تنفيذ الإجراء"
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_ACTION_COUNT, actionCount)
@@ -62,7 +74,7 @@ class SectionFragment : Fragment() {
 
     private fun saveCount(value: Int) {
         val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putInt(sectionKey, value).apply()
+        prefs.edit().putInt(prefKey, value).apply()
     }
 
     private fun updateCounterText() {
@@ -77,14 +89,16 @@ class SectionFragment : Fragment() {
     companion object {
         private const val ARG_TITLE = "arg_title"
         private const val ARG_SUBTITLE = "arg_subtitle"
+        private const val ARG_ROUTE = "arg_route"
         private const val KEY_ACTION_COUNT = "key_action_count"
         private const val PREFS_NAME = "vekory_sections_prefs"
 
-        fun newInstance(title: String, subtitle: String): SectionFragment {
+        fun newInstance(title: String, subtitle: String, route: String = "THEMES"): SectionFragment {
             return SectionFragment().apply {
                 arguments = Bundle().apply {
                     putString(ARG_TITLE, title)
                     putString(ARG_SUBTITLE, subtitle)
+                    putString(ARG_ROUTE, route)
                 }
             }
         }
