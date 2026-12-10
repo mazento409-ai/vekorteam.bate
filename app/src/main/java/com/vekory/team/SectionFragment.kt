@@ -1,6 +1,8 @@
 package com.vekory.team
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -118,15 +120,29 @@ class SectionFragment : Fragment() {
         binding.btnShareStatus.setOnClickListener {
             shareSectionSummary(view, title)
         }
+
+        binding.btnCopySummary.setOnClickListener {
+            copySectionSummary(view, title)
+        }
+    }
+
+    private fun buildSummaryText(title: String): String {
+        val totalAll = calculateTotalAllSections()
+        return "القسم: $title\nعدد التفاعلات: $actionCount\nإجمالي كل الأقسام: $totalAll"
+    }
+
+    private fun copySectionSummary(view: View, title: String) {
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(title, buildSummaryText(title))
+        clipboard.setPrimaryClip(clip)
+        Snackbar.make(view, "تم نسخ ملخص القسم", Snackbar.LENGTH_SHORT).show()
     }
 
     private fun shareSectionSummary(view: View, title: String) {
-        val totalAll = calculateTotalAllSections()
-        val summaryText = "القسم: $title\nعدد التفاعلات: $actionCount\nإجمالي كل الأقسام: $totalAll"
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, title)
-            putExtra(Intent.EXTRA_TEXT, summaryText)
+            putExtra(Intent.EXTRA_TEXT, buildSummaryText(title))
         }
         try {
             startActivity(Intent.createChooser(intent, "مشاركة عبر"))
