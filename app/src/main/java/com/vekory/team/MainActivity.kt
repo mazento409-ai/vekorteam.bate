@@ -10,14 +10,29 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var activeTab: View? = null
+    private var currentRoute: String = "THEMES"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        currentRoute = savedInstanceState?.getString(KEY_CURRENT_ROUTE) ?: "THEMES"
+
         setupFloatingNavigation()
         initServices()
+
+        val initialView = getViewForRoute(currentRoute)
+        highlightTab(initialView, animate = false)
+
+        if (savedInstanceState == null) {
+            openFragmentForRoute(currentRoute)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_CURRENT_ROUTE, currentRoute)
     }
 
     private fun setupFloatingNavigation() {
@@ -30,17 +45,36 @@ class MainActivity : AppCompatActivity() {
 
         tabs.forEach { (view, route) ->
             view.setOnClickListener { clickedView ->
-                animateTabSelection(clickedView)
-                navigateTo(route)
+                if (currentRoute == route) return@setOnClickListener
+                currentRoute = route
+                highlightTab(clickedView, animate = true)
+                openFragmentForRoute(route)
             }
         }
-
-        activeTab = binding.navThemes
-        activeTab?.scaleX = 1.08f
-        activeTab?.scaleY = 1.08f
     }
 
-    private fun animateTabSelection(targetView: View) {
+    private fun getViewForRoute(route: String): View {
+        return when (route) {
+            "AI_CHAT" -> binding.navAiChat
+            "CLOUD" -> binding.navCloudStorage
+            "SETTINGS" -> binding.navSettings
+            else -> binding.navThemes
+        }
+    }
+
+    private fun highlightTab(targetView: View, animate: Boolean) {
+        if (!animate) {
+            activeTab?.scaleX = 1.0f
+            activeTab?.scaleY = 1.0f
+            activeTab?.alpha = 0.75f
+
+            targetView.scaleX = 1.08f
+            targetView.scaleY = 1.08f
+            targetView.alpha = 1.0f
+            activeTab = targetView
+            return
+        }
+
         activeTab?.animate()
             ?.scaleX(1.0f)
             ?.scaleY(1.0f)
@@ -56,7 +90,7 @@ class MainActivity : AppCompatActivity() {
             ?.setDuration(220)
             ?.start()
 
-        binding.contentFrame.alpha = 0.3f
+        binding.contentFrame.alpha = 0.25f
         binding.contentFrame.translationY = 24f
         binding.contentFrame.animate()
             ?.alpha(1.0f)
@@ -67,16 +101,40 @@ class MainActivity : AppCompatActivity() {
         activeTab = targetView
     }
 
-    private fun navigateTo(tab: String) {
-        when (tab) {
-            "THEMES" -> { /* قسم الثيمات */ }
-            "AI_CHAT" -> { /* قسم الذكاء الاصطناعي */ }
-            "CLOUD" -> { /* قسم السحابة */ }
-            "SETTINGS" -> { /* قسم الإعدادات */ }
+    private fun openFragmentForRoute(route: String) {
+        val fragment = when (route) {
+            "THEMES" -> SectionFragment.newInstance(
+                getString(R.string.title_themes),
+                getString(R.string.subtitle_themes)
+            )
+            "AI_CHAT" -> SectionFragment.newInstance(
+                getString(R.string.title_ai),
+                getString(R.string.subtitle_ai)
+            )
+            "CLOUD" -> SectionFragment.newInstance(
+                getString(R.string.title_cloud),
+                getString(R.string.subtitle_cloud)
+            )
+            "SETTINGS" -> SectionFragment.newInstance(
+                getString(R.string.title_settings),
+                getString(R.string.subtitle_settings)
+            )
+            else -> SectionFragment.newInstance(
+                getString(R.string.app_name),
+                getString(R.string.subtitle_themes)
+            )
         }
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.contentFrame, fragment)
+            .commit()
     }
 
     private fun initServices() {
-        // تهيئة الخدمات الأساسية
+        // تهيئة الخدمات الأساسية عند بدء التشغيل
+    }
+
+    companion object {
+        private const val KEY_CURRENT_ROUTE = "key_current_route"
     }
 }
