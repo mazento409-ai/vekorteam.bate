@@ -1,5 +1,6 @@
 package com.vekory.team
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +14,7 @@ class SectionFragment : Fragment() {
     private var _binding: FragmentSectionBinding? = null
     private val binding get() = _binding!!
     private var actionCount = 0
+    private var sectionKey = "default_section"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -26,10 +28,13 @@ class SectionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        actionCount = savedInstanceState?.getInt(KEY_ACTION_COUNT) ?: 0
-
         val title = arguments?.getString(ARG_TITLE).orEmpty()
         val subtitle = arguments?.getString(ARG_SUBTITLE).orEmpty()
+        sectionKey = "count_${title.ifBlank { "default" }}"
+
+        val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        actionCount = savedInstanceState?.getInt(KEY_ACTION_COUNT)
+            ?: prefs.getInt(sectionKey, 0)
 
         binding.tvSectionTitle.text = title
         binding.tvSectionSubtitle.text = subtitle
@@ -37,14 +42,27 @@ class SectionFragment : Fragment() {
 
         binding.btnSectionAction.setOnClickListener {
             actionCount++
+            saveCount(actionCount)
             updateCounterText()
             Snackbar.make(view, "تم تنفيذ الإجراء في: $title", Snackbar.LENGTH_SHORT).show()
+        }
+
+        binding.btnResetCounter.setOnClickListener {
+            actionCount = 0
+            saveCount(0)
+            updateCounterText()
+            Snackbar.make(view, "تم تصفير عداد: $title", Snackbar.LENGTH_SHORT).show()
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_ACTION_COUNT, actionCount)
+    }
+
+    private fun saveCount(value: Int) {
+        val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putInt(sectionKey, value).apply()
     }
 
     private fun updateCounterText() {
@@ -60,6 +78,7 @@ class SectionFragment : Fragment() {
         private const val ARG_TITLE = "arg_title"
         private const val ARG_SUBTITLE = "arg_subtitle"
         private const val KEY_ACTION_COUNT = "key_action_count"
+        private const val PREFS_NAME = "vekory_sections_prefs"
 
         fun newInstance(title: String, subtitle: String): SectionFragment {
             return SectionFragment().apply {
