@@ -1,0 +1,17 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    
+    <style name="Theme.VekoryGlass" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#0288D1</item>
+        <item name="colorPrimaryVariant">#03A9F4</item>
+        <item name="colorSecondary">#81D4FA</item>
+        <item name="android:windowBackground">#E0F7FA</item>
+    </style>
+
+    <style name="Theme.VekoryGlass.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+    </style>
+
+</resources>
