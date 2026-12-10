@@ -88,6 +88,17 @@
             app:backgroundTint="#E1F5FE"
             app:cornerRadius="16dp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnResetAllSections"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="تصفير عدادات جميع الأقسام"
+            android:textColor="#FFFFFF"
+            android:visibility="gone"
+            app:backgroundTint="#D32F2F"
+            app:cornerRadius="16dp" />
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
