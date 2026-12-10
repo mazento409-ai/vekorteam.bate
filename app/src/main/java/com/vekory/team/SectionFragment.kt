@@ -52,6 +52,9 @@ class SectionFragment : Fragment() {
             } else {
                 "تأكيد التصفير: معطّل (اضغط للتبديل)"
             }
+            binding.btnResetAllSections.visibility = View.VISIBLE
+        } else {
+            binding.btnResetAllSections.visibility = View.GONE
         }
 
         binding.btnSectionAction.setOnClickListener {
@@ -94,6 +97,18 @@ class SectionFragment : Fragment() {
             saveCount(0)
             updateCounterText()
             Snackbar.make(view, "تم تصفير عداد: $title", Snackbar.LENGTH_SHORT).show()
+        }
+
+        binding.btnResetAllSections.setOnClickListener {
+            val editor = prefs.edit()
+            listOf("THEMES", "AI_CHAT", "CLOUD", "SETTINGS").forEach { route ->
+                editor.putInt("count_$route", 0)
+            }
+            editor.apply()
+            actionCount = 0
+            pendingResetConfirmation = false
+            updateCounterText()
+            Snackbar.make(view, "تم تصفير عدادات جميع الأقسام", Snackbar.LENGTH_SHORT).show()
         }
 
         binding.btnShareStatus.setOnClickListener {
